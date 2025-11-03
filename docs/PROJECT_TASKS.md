@@ -7,8 +7,8 @@
 | **P1.5**  | Pre-commit Hooks (Optional)  | Configure `black` and `isort` for consistent code formatting.                                     | `feature/project-setup`         | Done      |
 | **P2.1**  | Define Central Schema        | Create `schema.py` and define `STANDARD_COLUMNS` list.                                            | `feature/schema-definition`     | Done      |
 | **P2.2**  | Schema Validation Helper     | Add helper function to validate DataFrame columns.                                                | `feature/schema-definition`     | Done      |
-| **P3.1**  | Bank A Mapper                | Implement `data_sources/bank_liga_mapper.py` to map raw CSV columns to standard schema.              | `feature/source-mappers`        | ⬜      |
-| **P3.2**  | Example Mapper 2             | Add another mapper (e.g. credit card CSV) for extensibility.                                      | `feature/source-mappers`        | ⬜      |
+| **P3.1**  | Liga Bank Mapper                | Implement `data_sources/liga_bank_mapper.py` to map raw CSV columns to standard schema.              | `feature/source-mappers`        | ⬜      |
+| **P3.2**  | Miles and More Mapper            | Add another mapper `data_sources/miles_and_more_mapper.py`(for credit card) for extensibility.                                      | `feature/source-mappers`        | ⬜      |
 | **P3.3**  | Mapper Registry              | Create a loader registry or config in `main.py` to easily add more sources.                       | `feature/source-mappers`        | ⬜      |
 | **P4.1**  | Normalize Data               | Build `transformations/normalize.py` for sorting, cleaning, and deduplication.                    | `feature/transformations`       | ⬜      |
 | **P4.2**  | Balance Calculation          | Implement `transformations/calculate_balances.py` to compute monthly and total balances.          | `feature/transformations`       | ⬜      |
