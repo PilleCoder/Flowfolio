@@ -6,6 +6,7 @@ Defines the unified data schema used across all financial data sources.
 # Core standardized column structure for all transaction data
 STANDARD_COLUMNS = [
     "date",             # Transaction date in ISO format
+    "account_id",       # Unique identifier for the account
     "account_name",     # e.g. 'Checking Account', 'Visa Card'
     "account_type",     # e.g. 'checking', 'credit_card', 'investment'
     "description",      # Transaction description or reference
@@ -15,6 +16,7 @@ STANDARD_COLUMNS = [
     "balance_after",    # Account balance after transaction (if available)
     "category",         # Placeholder for high-level category
     "subcategory",      # Placeholder for detailed category
+    "counterparty_id",  # Name of the counterparty involved in the transaction
 ]
 
 def validate_schema(df_columns: list[str]) -> bool:
