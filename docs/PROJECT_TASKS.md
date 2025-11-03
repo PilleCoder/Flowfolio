@@ -1,8 +1,8 @@
 | Task ID   | Title                        | Description                                                                                       | Branch                          | Status |
 | --------- | ---------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------- | ------ |
 | **P1.1**  | Initialize Repository        | Create Git repo with `main` and `develop` branches.                                               | `feature/project-setup`         | done      |
-| **P1.2**  | Setup Folder Structure       | Create project folders: `data_sources`, `transformations`, `utils`, `data/raw`, `data/processed`. | `feature/project-setup`         | ⬜      |
-| **P1.3**  | Add README & .gitignore      | Write base README with description, usage, and add `.gitignore` for Python and data files.        | `feature/project-setup`         | ⬜      |
+| **P1.2**  | Setup Folder Structure       | Create project folders: `data_sources`, `transformations`, `utils`, `data/raw`, `data/processed`. | `feature/project-setup`         | Done      |
+| **P1.3**  | Add README & .gitignore      | Write base README with description, usage, and add `.gitignore` for Python and data files.        | `feature/project-setup`         | Done      |
 | **P1.4**  | Create Requirements          | Add `requirements.txt` with `pandas`, `numpy`, etc.                                               | `feature/project-setup`         | ⬜      |
 | **P1.5**  | Pre-commit Hooks (Optional)  | Configure `black` and `isort` for consistent code formatting.                                     | `feature/project-setup`         | ⬜      |
 | **P2.1**  | Define Central Schema        | Create `schema.py` and define `STANDARD_COLUMNS` list.                                            | `feature/schema-definition`     | ⬜      |
