@@ -14,7 +14,7 @@ from schema import validate_columns
 
 def test_map_liga_csv_smoke():
     # Use the sample CSV included in repo data/raw
-    sample = os.path.join("data", "raw", "Umsaetze_DE15750903000003106667_2025.11.03.csv")
+    sample = os.path.join("data", "raw", "liga_bank", "Umsaetze_DE15750903000003106667_2025.11.03.csv")
     assert os.path.exists(sample), f"Sample file not found: {sample}"
 
     df = map_liga_csv(sample)
