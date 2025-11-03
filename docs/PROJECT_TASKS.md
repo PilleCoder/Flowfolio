@@ -10,10 +10,10 @@
 | **P3.1**  | Liga Bank Mapper                | Implement `data_sources/bank_liga_mapper.py` to map raw CSV columns to standard schema.              | `feature/source-mappers`        | Done      |
 | **P3.2**  | Miles and More Mapper            | Add another mapper `data_sources/miles_and_more_mapper.py`(for credit card) for extensibility.                                      | `feature/source-mappers`        | Done      |
 | **P3.3**  | Mapper Registry              | Create a loader registry or config in `main.py` to easily add more sources.                       | `feature/source-mappers`        | Done      |
-| **P4.1**  | Normalize Data               | Build `transformations/normalize.py` for sorting, cleaning, and deduplication.                    | `feature/transformations`       | ⬜      |
-| **P4.2**  | Balance Calculation          | Implement `transformations/calculate_balances.py` to compute monthly and total balances.          | `feature/transformations`       | ⬜      |
-| **P4.3**  | Placeholder Categorization   | Create `transformations/categorize.py` with placeholder columns (`category`, `subcategory`).      | `feature/transformations`       | ⬜      |
-| **P4.4**  | Add Docstrings               | Document all transformation functions with clear purpose and input/output expectations.           | `feature/transformations`       | ⬜      |
+| **P4.1**  | Normalize Data               | Build `transformations/normalize.py` for sorting, cleaning, and deduplication.                    | `feature/transformations`       | Done      |
+| **P4.2**  | Balance Calculation          | Implement `transformations/calculate_balances.py` to compute monthly and total balances.          | `feature/transformations`       | Done      |
+| **P4.3**  | Placeholder Categorization   | Create `transformations/categorize.py` with placeholder columns (`category`, `subcategory`).      | `feature/transformations`       | Done      |
+| **P4.4**  | Add Docstrings               | Document all transformation functions with clear purpose and input/output expectations.           | `feature/transformations`       | Done      |
 | **P5.1**  | Create IO Utils              | Implement `utils/io_utils.py` for reading/writing CSV files and folder-level reading/mapping.     | `feature/io-utils`              | Done   |
 | **P5.2**  | Add Directory Handling       | Ensure `read_and_map_directory()` and persistence create directories automatically.               | `feature/io-utils`              | Done   |
 | **P5.3**  | Logging (Optional)           | Add basic logging to track file reads/writes.                                                     | `feature/io-utils`              | ⬜      |

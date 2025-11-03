@@ -15,6 +15,8 @@ from typing import Callable, Iterable, List, Optional
 
 import pandas as pd
 
+from .identity import compute_tx_id
+
 
 def list_csv_files_in_dir(dirpath: str) -> List[str]:
     """Return sorted list of CSV files under `dirpath`.
@@ -88,31 +90,35 @@ def persist_new_rows(df_new: pd.DataFrame, source_key: str, processed_dir: str =
         df_new = df_new.copy()
         df_new["source"] = source_key
 
+    # Compute canonical transaction id for deduplication if missing
+    if "tx_id" not in df_new.columns:
+        df_new = df_new.copy()
+        df_new["tx_id"] = compute_tx_id(df_new)
+
     # Normalize column ordering for deterministic comparison
     df_new_cmp = df_new.copy()
     df_new_cmp.columns = [str(c) for c in df_new_cmp.columns]
     cols = sorted(df_new_cmp.columns.tolist())
     df_new_cmp = df_new_cmp[cols]
 
-    # Read existing unified store if present
+    # Read existing unified store if present and use tx_id for dedupe when available
     if os.path.exists(processed_path) and os.path.getsize(processed_path) > 0:
         try:
             df_existing = pd.read_parquet(processed_path)
         except Exception:
             # fall back to empty DataFrame on read errors
-            df_existing = pd.DataFrame(columns=df_new_cmp.columns)
+            df_existing = pd.DataFrame(columns=df_new.columns)
+
         if not df_existing.empty:
-            df_existing.columns = [str(c) for c in df_existing.columns]
-            common_cols = sorted(set(df_existing.columns) & set(df_new_cmp.columns))
-            if not common_cols:
-                to_append = df_new
-            else:
-                merged = df_new_cmp.merge(df_existing[common_cols].drop_duplicates(), how="left", on=common_cols, indicator=True)
-                left_only = merged[merged["_merge"] == "left_only"].drop(columns=["_merge"])
-                if left_only.empty:
-                    to_append = pd.DataFrame(columns=df_new.columns)
-                else:
-                    to_append = df_new.merge(left_only[common_cols].drop_duplicates(), how="inner", on=common_cols)
+            # Ensure existing has tx_id; compute if missing
+            if "tx_id" not in df_existing.columns:
+                df_existing = df_existing.copy()
+                df_existing["tx_id"] = compute_tx_id(df_existing)
+
+            existing_ids = set(df_existing["tx_id"].dropna().astype(str).tolist())
+            # select rows that are not present in existing_ids
+            mask_new = ~df_new["tx_id"].astype(str).isin(existing_ids)
+            to_append = df_new[mask_new]
         else:
             to_append = df_new
     else:
