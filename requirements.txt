@@ -1,0 +1,18 @@
+# Core runtime dependencies
+pandas>=1.5.3
+numpy>=1.24.3
+pyarrow>=12.0.0
+python-dateutil>=2.8.2
+pytz>=2023.3
+
+# Optional / dev
+pytest>=7.4.0        # testing
+black>=23.9.1        # code formatting (dev)
+isort>=5.12.0        # import sorting (dev)
+
+# Optional CLI / utils
+click>=8.1.7
+
+# Notes:
+# - Pinning is intentionally permissive for early development. Adjust versions and add a lockfile
+#   (pip-tools, pipenv, or poetry) for reproducible installs before releasing.
