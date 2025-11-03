@@ -16,18 +16,18 @@
 | **P4.4**  | Add Docstrings               | Document all transformation functions with clear purpose and input/output expectations.           | `feature/transformations`       | Done      |
 | **P5.1**  | Create IO Utils              | Implement `utils/io_utils.py` for reading/writing CSV files and folder-level reading/mapping.     | `feature/io-utils`              | Done   |
 | **P5.2**  | Add Directory Handling       | Ensure `read_and_map_directory()` and persistence create directories automatically.               | `feature/io-utils`              | Done   |
-| **P5.3**  | Logging (Optional)           | Add basic logging to track file reads/writes.                                                     | `feature/io-utils`              | ⬜      |
-| **P5.4**  | Read & merge source folder   | Read all CSV files from a source folder (skip empty), map each file, concat and deduplicate.      | `feature/io-utils`              | Done   |
-| **P5.5**  | Persist unified store (Parquet) | Store all processed data in a single Parquet file under `data/processed/transactions.parquet`. Append only new rows. | `feature/io-utils` | Done |
-| **P5.6**  | Canonical identity key for dedupe | Add a canonical identity key (e.g., hash of `date+amount+description+source/account_id`) and use it as the primary dedupe key. | `feature/io-utils` | ⬜ |
-| **P5.7**  | --dry-run option for pipeline | Add a `--dry-run` / `dry` mode to `main.py run` to preview how many rows would be appended without writing. | `feature/main-pipeline` | ⬜ |
-| **P5.8**  | Atomic write of processed store | Make Parquet writes atomic: write to a temp file then rename into `data/processed/transactions.parquet`. | `feature/io-utils` | ⬜ |
-| **P5.9**  | Partition or index processed store (optional) | Add optional partitioning by `source` or date (e.g., store Parquet partitioned by `source` or `year/month`) for large datasets and faster queries. | `feature/io-utils` | ⬜ |
-| **P5.10** | Unit tests for io_utils        | Add tests for `utils/io_utils.py` covering reading multiple files, skipping empty files, deduplication, and persist behavior (use tmpdir fixtures). | `feature/tests-validation` | ⬜ |
-| **P5.11** | Add `conftest.py` for test path handling | Centralize test setup (project root on sys.path, common fixtures) to avoid duplication in tests. | `feature/tests-validation` | ⬜ |
-| **P6.1**  | Build Main Pipeline          | Implement `main.py` to orchestrate full pipeline steps.                                           | `feature/main-pipeline`         | ⬜      |
-| **P6.2**  | Add CLI Support (Optional)   | Allow CLI arguments for input/output directories.                                                 | `feature/main-pipeline`         | ⬜      |
-| **P6.3**  | Validate Output              | Ensure pipeline generates unified and summary CSVs correctly.                                     | `feature/main-pipeline`         | ⬜      |
+| **P5.3**  | Read & merge source folder   | Read all CSV files from a source folder (skip empty), map each file, concat and deduplicate.      | `feature/io-utils`              | Done   |
+| **P5.4**  | Persist unified store (Parquet) | Store all processed data in a single Parquet file under `data/processed/transactions.parquet`. Append only new rows. | `feature/io-utils` | Done |
+| **P5.5**  | Canonical identity key for dedupe | Compute deterministic `tx_id` from key columns and use it for deduplication when persisting.      | `feature/io-utils`              | Done   |
+| **P5.6**  | Unit tests: io_utils & identity | Add unit tests for `utils/io_utils` and `utils/identity` covering multi-file reads, dedupe and persistence (use tmpdir fixtures). | `feature/tests-validation` | ⬜ |
+| **P5.7**  | Add `conftest.py` for tests  | Centralize test setup (project root on sys.path, tmpdir fixtures, reusable sample data).          | `feature/tests-validation`      | ⬜      |
+| **P5.8**  | --dry-run option for pipeline | Add a `--dry-run` / `dry` mode to `main.py run` and `ingest-all` to preview appended rows without writing. | `feature/main-pipeline` | ⬜ |
+| **P5.9**  | Atomic write of processed store | Make Parquet writes atomic: write to a temp file then rename into `data/processed/transactions.parquet`. | `feature/io-utils` | ⬜ |
+| **P5.10** | Partition or index processed store (optional) | Optionally partition Parquet store by `source` or `year/month` for scale and faster queries. | `feature/io-utils` | ⬜ |
+| **P5.11** | Logging and observability    | Add structured logging for pipeline steps and persistence; record metrics like files processed, rows mapped, rows appended. | `feature/io-utils` | ⬜ |
+| **P5.12** | Docs: developer guide & architecture | Add developer guide explaining how to add new data sources and `docs/architecture.md`.    | `feature/docs-and-ci`           | ⬜      |
+| **P5.13** | CI: linting & tests on PRs   | Configure GitHub Actions to run linters and pytest on pull requests and pushes.                  | `feature/docs-and-ci`           | ⬜      |
+| **P5.14** | Release prep                 | Tag v0.1.0 once tests and CI are green; merge `develop` → `main`.                                 | `feature/docs-and-ci`           | ⬜      |
 | **P7.1**  | Add Test Data                | Create sample CSVs under `data/raw/` for testing.                                                 | `feature/tests-validation`      | ⬜      |
 | **P7.2**  | Write Unit Tests             | Add tests for schema, mappers, and transformations (e.g., via `pytest`).                          | `feature/tests-validation`      | ⬜      |
 | **P7.3**  | Run Full Pipeline Test       | Execute full pipeline and verify correct output structure and calculations.                       | `feature/tests-validation`      | ⬜      |
