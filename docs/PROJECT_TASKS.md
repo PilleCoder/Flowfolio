@@ -14,9 +14,17 @@
 | **P4.2**  | Balance Calculation          | Implement `transformations/calculate_balances.py` to compute monthly and total balances.          | `feature/transformations`       | ⬜      |
 | **P4.3**  | Placeholder Categorization   | Create `transformations/categorize.py` with placeholder columns (`category`, `subcategory`).      | `feature/transformations`       | ⬜      |
 | **P4.4**  | Add Docstrings               | Document all transformation functions with clear purpose and input/output expectations.           | `feature/transformations`       | ⬜      |
-| **P5.1**  | Create IO Utils              | Implement `utils/io_utils.py` for reading/writing CSV files.                                      | `feature/io-utils`              | ⬜      |
-| **P5.2**  | Add Directory Handling       | Ensure `write_csv()` creates directories automatically.                                           | `feature/io-utils`              | ⬜      |
+| **P5.1**  | Create IO Utils              | Implement `utils/io_utils.py` for reading/writing CSV files and folder-level reading/mapping.     | `feature/io-utils`              | Done   |
+| **P5.2**  | Add Directory Handling       | Ensure `read_and_map_directory()` and persistence create directories automatically.               | `feature/io-utils`              | Done   |
 | **P5.3**  | Logging (Optional)           | Add basic logging to track file reads/writes.                                                     | `feature/io-utils`              | ⬜      |
+| **P5.4**  | Read & merge source folder   | Read all CSV files from a source folder (skip empty), map each file, concat and deduplicate.      | `feature/io-utils`              | Done   |
+| **P5.5**  | Persist unified store (Parquet) | Store all processed data in a single Parquet file under `data/processed/transactions.parquet`. Append only new rows. | `feature/io-utils` | Done |
+| **P5.6**  | Canonical identity key for dedupe | Add a canonical identity key (e.g., hash of `date+amount+description+source/account_id`) and use it as the primary dedupe key. | `feature/io-utils` | ⬜ |
+| **P5.7**  | --dry-run option for pipeline | Add a `--dry-run` / `dry` mode to `main.py run` to preview how many rows would be appended without writing. | `feature/main-pipeline` | ⬜ |
+| **P5.8**  | Atomic write of processed store | Make Parquet writes atomic: write to a temp file then rename into `data/processed/transactions.parquet`. | `feature/io-utils` | ⬜ |
+| **P5.9**  | Partition or index processed store (optional) | Add optional partitioning by `source` or date (e.g., store Parquet partitioned by `source` or `year/month`) for large datasets and faster queries. | `feature/io-utils` | ⬜ |
+| **P5.10** | Unit tests for io_utils        | Add tests for `utils/io_utils.py` covering reading multiple files, skipping empty files, deduplication, and persist behavior (use tmpdir fixtures). | `feature/tests-validation` | ⬜ |
+| **P5.11** | Add `conftest.py` for test path handling | Centralize test setup (project root on sys.path, common fixtures) to avoid duplication in tests. | `feature/tests-validation` | ⬜ |
 | **P6.1**  | Build Main Pipeline          | Implement `main.py` to orchestrate full pipeline steps.                                           | `feature/main-pipeline`         | ⬜      |
 | **P6.2**  | Add CLI Support (Optional)   | Allow CLI arguments for input/output directories.                                                 | `feature/main-pipeline`         | ⬜      |
 | **P6.3**  | Validate Output              | Ensure pipeline generates unified and summary CSVs correctly.                                     | `feature/main-pipeline`         | ⬜      |

@@ -69,48 +69,49 @@ def read_and_map_directory(dirpath: str, mapper_fn: Optional[Callable] = None, s
 
 
 def persist_new_rows(df_new: pd.DataFrame, source_key: str, processed_dir: str = "data/processed") -> int:
-    """Append only rows that are not already present in the processed store.
+    """Append only rows that are not already present in the single persistent store.
 
-    The persistent store is a CSV file: <processed_dir>/<source_key>.csv
+    The persistent store is a single Parquet file: <processed_dir>/transactions.parquet
+    All sources are stored in the same file; the mapper should set a `source`
+    column (this function will set it if missing).
 
     Returns: number of rows appended.
     """
     os.makedirs(processed_dir, exist_ok=True)
-    processed_path = os.path.join(processed_dir, f"{source_key}.csv")
+    processed_path = os.path.join(processed_dir, "transactions.parquet")
 
     if df_new is None or df_new.empty:
         return 0
 
-    # Normalize column ordering for comparison: sort columns alphabetically
-    # (ensures deterministic comparison even if column order differs)
+    # Ensure source column exists so we can identify origin when storing in unified file
+    if "source" not in df_new.columns:
+        df_new = df_new.copy()
+        df_new["source"] = source_key
+
+    # Normalize column ordering for deterministic comparison
     df_new_cmp = df_new.copy()
     df_new_cmp.columns = [str(c) for c in df_new_cmp.columns]
     cols = sorted(df_new_cmp.columns.tolist())
     df_new_cmp = df_new_cmp[cols]
 
-    if os.path.exists(processed_path):
+    # Read existing unified store if present
+    if os.path.exists(processed_path) and os.path.getsize(processed_path) > 0:
         try:
-            df_existing = pd.read_csv(processed_path, dtype=str)
+            df_existing = pd.read_parquet(processed_path)
         except Exception:
-            # If existing file can't be read, treat as empty to avoid data loss
+            # fall back to empty DataFrame on read errors
             df_existing = pd.DataFrame(columns=df_new_cmp.columns)
         if not df_existing.empty:
             df_existing.columns = [str(c) for c in df_existing.columns]
-            # Align columns for comparison
             common_cols = sorted(set(df_existing.columns) & set(df_new_cmp.columns))
             if not common_cols:
-                # No columns in common -> everything is new
                 to_append = df_new
             else:
-                # perform left-anti-join style comparison using merge indicator
                 merged = df_new_cmp.merge(df_existing[common_cols].drop_duplicates(), how="left", on=common_cols, indicator=True)
                 left_only = merged[merged["_merge"] == "left_only"].drop(columns=["_merge"])
-                # left_only has only common_cols; map back to original new rows by index
-                # We'll do this by inner join on common cols & drop duplicates to avoid overmatching
                 if left_only.empty:
                     to_append = pd.DataFrame(columns=df_new.columns)
                 else:
-                    # Re-filter original df_new to rows that match left_only on common_cols
                     to_append = df_new.merge(left_only[common_cols].drop_duplicates(), how="inner", on=common_cols)
         else:
             to_append = df_new
@@ -120,10 +121,10 @@ def persist_new_rows(df_new: pd.DataFrame, source_key: str, processed_dir: str =
     if to_append is None or to_append.empty:
         return 0
 
-    # Ensure processed CSV contains the superset of columns (preserve existing order if exists)
+    # Combine with existing data if present
     if os.path.exists(processed_path) and os.path.getsize(processed_path) > 0:
         try:
-            df_existing = pd.read_csv(processed_path, dtype=str)
+            df_existing = pd.read_parquet(processed_path)
             out = pd.concat([df_existing, to_append], ignore_index=True, sort=False)
         except Exception:
             out = to_append
@@ -132,5 +133,12 @@ def persist_new_rows(df_new: pd.DataFrame, source_key: str, processed_dir: str =
 
     # Final dedupe to be safe
     out = out.drop_duplicates().reset_index(drop=True)
-    out.to_csv(processed_path, index=False)
+
+    # Write unified Parquet (use pyarrow engine if available)
+    try:
+        out.to_parquet(processed_path, index=False, engine="pyarrow")
+    except Exception:
+        # fallback to default engine/write if pyarrow not available
+        out.to_parquet(processed_path, index=False)
+
     return len(to_append)
