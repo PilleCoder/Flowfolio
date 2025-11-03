@@ -18,6 +18,7 @@ import os
 
 from data_sources import registry
 from utils import io_utils
+import pandas as pd
 
 
 RAW_FOLDER_OVERRIDES = {
@@ -61,6 +62,53 @@ def run_pipeline(mapper_key: str, raw_dir: Optional[str] = None) -> int:
     return 0
 
 
+def ingest_all(raw_root: str = "data/raw") -> int:
+    """Read all raw subfolders, map with registered mappers, and persist into unified store.
+
+    This will iterate over all registered mapper keys, look for a matching folder
+    under `raw_root` (using RAW_FOLDER_OVERRIDES), map all files in each folder,
+    concatenate results and persist only rows not yet present in the central
+    Parquet store.
+    """
+    print(f"Scanning raw root: {raw_root}")
+    mapper_keys = list(registry.list_mappers().keys())
+    dfs = []
+    processed_files = 0
+    mapped_files = 0
+    for key in mapper_keys:
+        folder = RAW_FOLDER_OVERRIDES.get(key, key)
+        raw_dir = os.path.join(raw_root, folder)
+        if not os.path.isdir(raw_dir):
+            continue
+        files = io_utils.list_csv_files_in_dir(raw_dir)
+        processed_files += len(files)
+        if not files:
+            continue
+        mapper = registry.get_mapper(key)
+        df = io_utils.read_and_map_directory(raw_dir, mapper_fn=mapper, source_name=key)
+        if isinstance(df, list):
+            # defensive: if mapper returned list of dfs
+            for d in df:
+                if isinstance(d, type(df)) and not d.empty:
+                    dfs.append(d)
+        elif df is not None and not df.empty:
+            dfs.append(df)
+            mapped_files += 1
+
+    if not dfs:
+        print("No mapped data found under raw root.")
+        return 0
+
+    combined = pd.concat(dfs, ignore_index=True, sort=False)
+    combined = combined.drop_duplicates().reset_index(drop=True)
+
+    total_rows = len(combined)
+    appended = io_utils.persist_new_rows(combined, source_key="bulk_import")
+    print(f"Processed {processed_files} raw files across {len(mapper_keys)} mappers."
+          f" Mapped sources: {len(dfs)}; combined rows: {total_rows}; appended: {appended}.")
+    return 0
+
+
 def main(argv: List[str] | None = None) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     if not argv:
@@ -77,6 +125,11 @@ def main(argv: List[str] | None = None) -> int:
         mapper_key = argv[1]
         raw_dir = argv[2] if len(argv) > 2 else None
         return run_pipeline(mapper_key, raw_dir)
+
+    if argv[0] in ("ingest-all", "ingest_all", "run-all", "run_all"):
+        # optional raw_root argument
+        raw_root = argv[1] if len(argv) > 1 else "data/raw"
+        return ingest_all(raw_root)
 
     # backward-compatible: allow calling with mapper_key directly
     return run_pipeline(argv[0], argv[1] if len(argv) > 1 else None)
