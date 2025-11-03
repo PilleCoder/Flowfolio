@@ -5,7 +5,7 @@
 | **P1.3**  | Add README & .gitignore      | Write base README with description, usage, and add `.gitignore` for Python and data files.        | `feature/project-setup`         | Done      |
 | **P1.4**  | Create Requirements          | Add `requirements.txt` with `pandas`, `numpy`, etc.                                               | `feature/project-setup`         | Done      |
 | **P1.5**  | Pre-commit Hooks (Optional)  | Configure `black` and `isort` for consistent code formatting.                                     | `feature/project-setup`         | Done      |
-| **P2.1**  | Define Central Schema        | Create `schema.py` and define `STANDARD_COLUMNS` list.                                            | `feature/schema-definition`     | ⬜      |
+| **P2.1**  | Define Central Schema        | Create `schema.py` and define `STANDARD_COLUMNS` list.                                            | `feature/schema-definition`     | Done      |
 | **P2.2**  | Schema Validation Helper     | Add helper function to validate DataFrame columns.                                                | `feature/schema-definition`     | ⬜      |
 | **P3.1**  | Bank A Mapper                | Implement `data_sources/bank_a_mapper.py` to map raw CSV columns to standard schema.              | `feature/source-mappers`        | ⬜      |
 | **P3.2**  | Example Mapper 2             | Add another mapper (e.g. credit card CSV) for extensibility.                                      | `feature/source-mappers`        | ⬜      |
