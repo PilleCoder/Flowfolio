@@ -20,6 +20,9 @@ from data_sources import registry
 from utils import io_utils
 import pandas as pd
 
+# balance calculation helpers
+from transformations.calculate_balances import compute_running_balance, monthly_summary
+
 
 RAW_FOLDER_OVERRIDES = {
     # mapper_key -> folder name (relative to data/raw)
@@ -59,6 +62,12 @@ def run_pipeline(mapper_key: str, raw_dir: Optional[str] = None) -> int:
     total_rows = len(df)
     appended = io_utils.persist_new_rows(df, source_key=mapper_key)
     print(f"Mapped {total_rows} rows (after dedupe). Appended {appended} new rows to processed store.")
+
+    # Print running balance and monthly aggregates from the unified processed store
+    try:
+        _print_processed_summary()
+    except Exception as exc:  # keep pipeline resilient
+        print(f"Warning: failed to compute/print processed summary: {exc}")
     return 0
 
 
@@ -106,7 +115,57 @@ def ingest_all(raw_root: str = "data/raw") -> int:
     appended = io_utils.persist_new_rows(combined, source_key="bulk_import")
     print(f"Processed {processed_files} raw files across {len(mapper_keys)} mappers."
           f" Mapped sources: {len(dfs)}; combined rows: {total_rows}; appended: {appended}.")
+
+    # Print running balance and monthly aggregates from the unified processed store
+    try:
+        _print_processed_summary()
+    except Exception as exc:
+        print(f"Warning: failed to compute/print processed summary: {exc}")
     return 0
+
+
+def _print_processed_summary(processed_path: str = "data/processed/transactions.parquet", group_by: str = "account_name", tail: int = 5) -> None:
+    """Read unified processed store, compute running balances and print a short summary.
+
+    This is deliberately tolerant: if the processed store doesn't exist or is empty
+    we print a short message instead of raising.
+    """
+    if not os.path.exists(processed_path) or os.path.getsize(processed_path) == 0:
+        print("No processed store found to summarize.")
+        return
+
+    try:
+        df = pd.read_parquet(processed_path)
+    except Exception as exc:
+        print(f"Unable to read processed store '{processed_path}': {exc}")
+        return
+
+    if df is None or df.empty:
+        print("Processed store is empty.")
+        return
+
+    # compute running balances (this function will not overwrite existing balance_after)
+    df_bal = compute_running_balance(df, group_by=group_by)
+
+    # print compact summary
+    print("-- Processed store summary --")
+    print(f"Total transactions: {len(df_bal)}")
+    if "account_name" in df_bal.columns:
+        print(f"Accounts: {df_bal['account_name'].nunique()} (sample: {list(df_bal['account_name'].unique()[:5])})")
+
+    # monthly aggregates
+    agg = monthly_summary(df_bal)
+    if not agg.empty:
+        print("Monthly aggregates (year-month : amount_sum):")
+        # print a few rows
+        for _, row in agg.sort_values(["year", "month"]).head(12).iterrows():
+            print(f"  {int(row['year'])}-{int(row['month']):02d}: {row['amount_sum']:.2f}")
+
+    # show last few transactions with balance_after if present
+    print(f"Last {tail} transactions (balance_after shown if available):")
+    display_cols = [c for c in ["date", "description", "amount", "balance_after"] if c in df_bal.columns]
+    print(df_bal[display_cols].tail(tail).to_string(index=False))
+    print("-- end summary --")
 
 
 def main(argv: List[str] | None = None) -> int:

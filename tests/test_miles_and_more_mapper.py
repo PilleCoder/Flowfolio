@@ -13,9 +13,11 @@ from schema import validate_columns
 
 
 def test_map_miles_csv_smoke():
-    # Use the sample CSV included in repo data/raw
-    sample = os.path.join("data", "raw", "miles_and_more", "2025-11-03_Umsatzliste_Miles_&_More_Gold_Credit_Card_5310XXXXXXXX6519.csv")
-    assert os.path.exists(sample), f"Sample file not found: {sample}"
+    # Use a sample CSV included in repo data/raw/miles_and_more (pick first CSV found)
+    dirpath = os.path.join("data", "raw", "miles_and_more")
+    files = [f for f in os.listdir(dirpath) if f.lower().endswith('.csv')]
+    assert files, f"No sample CSVs found in {dirpath}"
+    sample = os.path.join(dirpath, files[0])
 
     df = map_miles_csv(sample)
 
