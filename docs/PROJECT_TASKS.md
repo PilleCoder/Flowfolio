@@ -20,7 +20,7 @@
 | **P5.4**  | Persist unified store (Parquet) | Store all processed data in a single Parquet file under `data/processed/transactions.parquet`. Append only new rows. | `feature/io-utils` | Done |
 | **P5.5**  | Canonical identity key for dedupe | Compute deterministic `tx_id` from key columns and use it for deduplication when persisting.      | `feature/io-utils`              | Done   |
 | **P5.6**  | Unit tests: io_utils & identity | Add unit tests for `utils/io_utils` and `utils/identity` covering multi-file reads, dedupe and persistence (use tmpdir fixtures). | `feature/tests-validation` | Done |
-| **P5.7**  | Add `conftest.py` for tests  | Centralize test setup (project root on sys.path, tmpdir fixtures, reusable sample data).          | `feature/tests-validation`      | ⬜      |
+| **P5.7**  | Add `conftest.py` for tests  | Centralize test setup (project root on sys.path, tmpdir fixtures, reusable sample data).          | `feature/tests-validation`      | Done      |
 | **P5.8**  | --dry-run option for pipeline | Add a `--dry-run` / `dry` mode to `main.py run` and `ingest-all` to preview appended rows without writing. | `feature/main-pipeline` | ⬜ |
 | **P5.9**  | Atomic write of processed store | Make Parquet writes atomic: write to a temp file then rename into `data/processed/transactions.parquet`. | `feature/io-utils` | ⬜ |
 | **P5.10** | Partition or index processed store (optional) | Optionally partition Parquet store by `source` or `year/month` for scale and faster queries. | `feature/io-utils` | ⬜ |
